@@ -3,9 +3,8 @@ package dev.slne.surf.enchantment.paper.utils
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.enchantment.api.enchantment.EnchantmentJob
 import dev.slne.surf.enchantment.api.enchantment.EnchantmentManager.Companion.launch
 import dev.slne.surf.enchantment.paper.plugin
@@ -22,9 +21,13 @@ import kotlin.time.Duration.Companion.seconds
 private val lumberJackReductionKey =
     NamespacedKey("surf-skill-paper", "lumberjack_cooldown_reduction")
 
+/**
+ * @param expirationMessageKey translation key sent when the cooldown has run out
+ * @param notReadyMessageKey translation key sent while the cooldown runs, with the placeholder `seconds`
+ */
 class CooldownHandler(
-    private val expirationMessage: (SurfComponentBuilder.() -> Unit)? = null,
-    private val notReadyMessage: SurfComponentBuilder.(Long) -> Unit = {},
+    private val expirationMessageKey: String? = null,
+    private val notReadyMessageKey: String? = null,
     private val defaultCooldown: Duration = 5.minutes,
     private val allowReduction: Boolean = false,
     lastMessageExpiration: Duration = 3.seconds
@@ -46,7 +49,9 @@ class CooldownHandler(
         cooldowns.asMap().entries.removeIf { (uuid, expireTime) ->
             if (expireTime.isAfter(now)) return@removeIf false
 
-            expirationMessage?.let { server.getPlayer(uuid)?.sendText(it) }
+            expirationMessageKey?.let { key ->
+                server.getPlayer(uuid)?.let { SurfCoreApi.sendTranslated(it, key) }
+            }
 
             expirationListeners.forEach { listener ->
                 launch(plugin.globalRegionDispatcher) {
@@ -70,8 +75,8 @@ class CooldownHandler(
         if (lastMessage.getIfPresent(uuid) == null) {
             val player = receiverPlayer ?: server.getPlayer(uuid)
 
-            player?.sendText {
-                notReadyMessage(this, remaining)
+            if (player != null && notReadyMessageKey != null) {
+                SurfCoreApi.sendTranslated(player, notReadyMessageKey, "seconds" to remaining)
             }
 
             lastMessage.put(uuid, Unit)

@@ -4,13 +4,14 @@ package dev.slne.surf.enchantment.paper.enchantments.beheading
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.api.core.util.objectSetOf
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
 import dev.slne.surf.enchantment.api.enchantments.BeheadingEnchantment
 import dev.slne.surf.enchantment.api.utils.CustomItemTypeTags
 import dev.slne.surf.enchantment.paper.enchantments.beheading.listeners.BeheadingListener
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.keys.EnchantmentKeys
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
@@ -19,17 +20,10 @@ import org.bukkit.inventory.EquipmentSlotGroup
 @AutoService(BeheadingEnchantment::class)
 class BeheadingEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "beheading"),
-    displayName = text("Beheading"),
+    displayName = enchantmentName("beheading", "Beheading"),
     rarity = Rarity.EPIC,
     description = { level ->
-        line {
-            val chance = level * CHANCE_PER_LEVEL
-            darkSpacer("Gewährt eine")
-            appendSpace()
-            variableValue("$chance%")
-            appendSpace()
-            darkSpacer("Chance, den Kopf des Opfers fallen zu lassen")
-        }
+        loreLines("beheading", "chance" to level * CHANCE_PER_LEVEL)
     },
     supportedItems = CustomItemTypeTags.BEHEADING_KEY.tagKey,
     weight = 1,

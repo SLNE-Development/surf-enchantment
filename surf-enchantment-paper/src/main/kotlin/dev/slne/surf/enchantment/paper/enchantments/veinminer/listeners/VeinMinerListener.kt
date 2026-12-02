@@ -19,16 +19,10 @@ import kotlin.time.Duration.Companion.seconds
 
 object VeinMinerListener : Listener {
     private val blockHandler = BlockHandler()
-    val cooldownHandler = CooldownHandler({
-        appendSuccessPrefix()
-        success("Vein Miner ist wieder bereit für den nächsten Schlag!")
-    }, { secondsLeft ->
-        appendErrorPrefix()
-        error("Zu viele Erze auf einmal! Warte noch")
-        appendSpace()
-        variableValue("$secondsLeft Sekunden")
-        error(".")
-    })
+    val cooldownHandler = CooldownHandler(
+        expirationMessageKey = "enchantment.vein-miner.ready",
+        notReadyMessageKey = "enchantment.vein-miner.cooldown"
+    )
 
     private val ORE_MATERIALS = setOf(
         Material.COAL_ORE, Material.DEEPSLATE_COAL_ORE,

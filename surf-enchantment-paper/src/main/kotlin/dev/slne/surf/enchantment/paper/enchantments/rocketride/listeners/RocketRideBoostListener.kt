@@ -2,9 +2,9 @@
 
 package dev.slne.surf.enchantment.paper.enchantments.rocketride.listeners
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.playSound
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.enchantment.api.enchantment.EnchantmentManager
 import dev.slne.surf.enchantment.api.enchantments.RocketRideEnchantment
 import dev.slne.surf.enchantment.api.utils.getThisEnchantmentOrNull
@@ -31,25 +31,14 @@ import org.bukkit.Sound as BukkitSound
 
 object RocketRideBoostListener : Listener {
     private val specialHappyGhastKey = NamespacedKey("surf", "rocket-ride-happy-ghast")
-    val cooldownHandler = CooldownHandler(notReadyMessage = { secondsLeft ->
-        appendErrorPrefix()
-        error("Der Ghast ist noch außer puste! Er ist in")
-        appendSpace()
-        variableValue("$secondsLeft Sekunden")
-        appendSpace()
-        error("wieder fit.")
-    })
+    val cooldownHandler = CooldownHandler(notReadyMessageKey = "enchantment.rocket-ride.cooldown")
 
     init {
         cooldownHandler.registerExpirationListener { uuid ->
             val entity = server.getEntity(uuid) ?: return@registerExpirationListener
             withContext(EnchantmentManager.entityDispatcher.invoke(entity)) {
                 entity.passengers.filterIsInstance<Player>().forEach { passenger ->
-                    passenger.sendActionBar(
-                        buildText {
-                            success("Der Happy Ghast ist wieder fit!")
-                        }
-                    )
+                    passenger.sendActionBar(SurfCoreApi.translate(passenger, "enchantment.rocket-ride.ready"))
                 }
             }
         }
@@ -97,7 +86,7 @@ object RocketRideBoostListener : Listener {
         if (item.type != Material.FIREWORK_ROCKET) return
 
         if (happyGhast.passengers.firstOrNull() != player) {
-            player.sendActionBar(buildText { error("Du hältst nicht die Zügel des Ghasts!") })
+            player.sendActionBar(SurfCoreApi.translate(player, "enchantment.rocket-ride.not-holding-reins"))
             return
         }
 
@@ -121,7 +110,7 @@ object RocketRideBoostListener : Listener {
 
         cooldownHandler.applyCooldown(player, RocketRideEnchantmentImpl.cooldownForLevel(level), happyGhast.uniqueId)
         happyGhast.passengers.forEach { passenger ->
-            passenger.sendActionBar(buildText { success("Der Happy Ghast wurde geboostet!") })
+            passenger.sendActionBar(SurfCoreApi.translate(passenger, "enchantment.rocket-ride.boosted"))
             passenger.playSound {
                 type(BukkitSound.ENTITY_FIREWORK_ROCKET_BLAST)
                 source(Sound.Source.NEUTRAL)

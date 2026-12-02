@@ -5,6 +5,7 @@ import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.util.toObjectList
 import dev.slne.surf.api.paper.builder.ItemStack
 import dev.slne.surf.api.paper.builder.displayName
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.enchantment.paper.utils.SurfEnchantmentPermissionRegistry
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
@@ -24,8 +25,7 @@ fun surfEnchantmentCommand() = commandAPICommand("enchantment") {
         enchantments.forEachIndexed { index, chunk ->
             val item = ItemStack(Material.STICK) {
                 displayName {
-                    primary("Der Alleskönner-Stab")
-                    variableValue(" #$index")
+                    append(SurfCoreApi.translate(player, "enchantment.command.wand-name", "index" to index))
                 }
 
                 chunk.forEach { enchantment ->

@@ -11,29 +11,21 @@ import dev.slne.surf.enchantment.api.utils.CustomItemTypeTags
 import dev.slne.surf.enchantment.paper.enchantments.lumberjack.listeners.LumberJackListener
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
-import net.kyori.adventure.text.Component.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 
 @AutoService(LumberJackEnchantment::class)
 class LumberjackEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "lumberjack"),
-    displayName = text("Lumberjack"),
+    displayName = enchantmentName("lumberjack", "Lumberjack"),
     rarity = Rarity.EPIC,
     description = { level ->
-        val blocksToMine = blocksForLevel(level)
-        val cooldownSeconds = COOLDOWN_MS / 1000
-
-        line {
-            darkSpacer("Ermöglicht es dir alle")
-            appendSpace()
-            variableValue("$cooldownSeconds Sekunden")
-        }
-        line {
-            darkSpacer("bis zu")
-            appendSpace()
-            variableValue("$blocksToMine Blöcke")
-            appendSpace()
-            darkSpacer("eines Baumes auf einmal abzubauen")
-        }
+        loreLines(
+            "lumberjack",
+            "seconds" to COOLDOWN_MS / 1000,
+            "blocks" to blocksForLevel(level),
+            lines = 2
+        )
     },
     supportedItems = CustomItemTypeTags.LUMBERJACK_KEY.tagKey,
     weight = 2,

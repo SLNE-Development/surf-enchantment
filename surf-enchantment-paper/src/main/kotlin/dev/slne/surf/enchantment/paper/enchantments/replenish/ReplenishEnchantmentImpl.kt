@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.replenish
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
 import dev.slne.surf.enchantment.api.enchantments.replenish.ReplenishEnchantment
@@ -17,12 +18,10 @@ import org.bukkit.inventory.EquipmentSlotGroup
 @AutoService(ReplenishEnchantment::class)
 class ReplenishEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "replenish"),
-    displayName = text("Replenish"),
+    displayName = enchantmentName("replenish", "Replenish"),
     rarity = Rarity.RARE,
     description = {
-        line {
-            darkSpacer("Nutzpflanzen werden nach dem Ernten automatisch nachgepflanzt")
-        }
+        loreLines("replenish")
     },
     supportedItems = CustomItemTypeTags.REPLENISH_KEY.tagKey,
     weight = 2,

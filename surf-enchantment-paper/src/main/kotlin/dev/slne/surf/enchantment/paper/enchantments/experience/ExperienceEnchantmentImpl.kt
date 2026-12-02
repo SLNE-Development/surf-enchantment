@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.experience
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
 import dev.slne.surf.enchantment.api.enchantments.ExperienceEnchantment
@@ -18,15 +19,10 @@ import org.bukkit.inventory.EquipmentSlotGroup
 @AutoService(ExperienceEnchantment::class)
 class ExperienceEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "experience"),
-    displayName = text("Experience"),
+    displayName = enchantmentName("experience", "Experience"),
     rarity = Rarity.EPIC,
     description = { level ->
-        line {
-            val bonus = level * XP_BONUS_PERCENT_PER_LEVEL
-            darkSpacer("Erhöht gedroppte Erfahrung um")
-            appendSpace()
-            variableValue("$bonus%")
-        }
+        loreLines("experience", "bonus" to level * XP_BONUS_PERCENT_PER_LEVEL)
     },
     supportedItems = CustomItemTypeTags.EXPERIENCE_KEY.tagKey,
     weight = 1,
