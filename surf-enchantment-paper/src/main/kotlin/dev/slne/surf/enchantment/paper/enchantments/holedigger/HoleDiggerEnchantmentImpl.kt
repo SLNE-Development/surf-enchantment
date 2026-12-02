@@ -11,16 +11,17 @@ import dev.slne.surf.enchantment.api.utils.CustomItemTypeTags
 import dev.slne.surf.enchantment.paper.enchantments.holedigger.listeners.HoleDiggerListener
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
-import net.kyori.adventure.text.Component.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import org.bukkit.enchantments.Enchantment
 
 //@AutoService(HoleDiggerEnchantment::class)
 class HoleDiggerEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "hole_digger"),
-    displayName = text("Hole Digger"),
+    displayName = enchantmentName("hole-digger", "Hole Digger"),
     rarity = Rarity.MYTHIC,
     description = {
-        line { darkSpacer("Gräbt ein Loch in definierter Größe") }
+        loreLines("hole-digger")
     },
     supportedItems = CustomItemTypeTags.HOLE_DIGGER_KEY.tagKey,
     weight = 2,

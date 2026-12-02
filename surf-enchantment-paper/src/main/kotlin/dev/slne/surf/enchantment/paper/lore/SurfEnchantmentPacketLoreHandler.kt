@@ -11,13 +11,13 @@ import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLorePriority
 import dev.slne.surf.enchantment.api.enchantment.EnchantmentManager
 import dev.slne.surf.enchantment.api.utils.Enchantable
 import dev.slne.surf.enchantment.paper.enchantments.unbreakablewish.BrokenItemState
+import dev.slne.surf.enchantment.paper.i18n.packetTranslatable
 import dev.slne.surf.enchantment.paper.utils.VanillaEnchantmentMap
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.persistence.PersistentDataContainerView
 import it.unimi.dsi.fastutil.objects.Object2IntRBTreeMap
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
@@ -30,7 +30,7 @@ internal object SurfEnchantmentPacketLoreHandler : SurfPaperPacketLoreHandler {
 
     private val brokenLore = LoreBuilder().apply {
         emptyLine()
-        line { text("Zerbrochen", NamedTextColor.RED) }
+        line { append(packetTranslatable("enchantment.lore.broken")) }
     }.build()
 
     override fun handleLore(

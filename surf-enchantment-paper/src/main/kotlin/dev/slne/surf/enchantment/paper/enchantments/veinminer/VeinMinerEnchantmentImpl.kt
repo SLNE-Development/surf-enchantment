@@ -10,29 +10,22 @@ import dev.slne.surf.enchantment.api.utils.CustomItemTypeTags
 import dev.slne.surf.enchantment.paper.enchantments.veinminer.listeners.VeinMinerListener
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
-import net.kyori.adventure.text.Component.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import org.bukkit.enchantments.Enchantment
 
 //@AutoService(VeinMinerEnchantment::class)
 class VeinMinerEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "vein_miner"),
-    displayName = text("Vain Miner"),
+    displayName = enchantmentName("vein-miner", "Vein Miner"),
     rarity = Rarity.EPIC,
     description = {
-        line {
-            darkSpacer("Baut bis zu")
-            appendSpace()
-            variableValue("$MAX_ORES_TO_MINE Erze")
-            appendSpace()
-            darkSpacer("einer Ader auf einmal ab")
-        }
-        line {
-            darkSpacer("Abklingzeit:")
-            appendSpace()
-            variableValue("$COOLDOWN_SECONDS_PER_BLOCK Sekunden")
-            appendSpace()
-            darkSpacer("pro abgebautem Erz")
-        }
+        loreLines(
+            "vein-miner",
+            "ores" to MAX_ORES_TO_MINE,
+            "seconds" to COOLDOWN_SECONDS_PER_BLOCK,
+            lines = 2
+        )
     },
     supportedItems = CustomItemTypeTags.VEIN_MINER_KEY.tagKey,
     weight = 2,

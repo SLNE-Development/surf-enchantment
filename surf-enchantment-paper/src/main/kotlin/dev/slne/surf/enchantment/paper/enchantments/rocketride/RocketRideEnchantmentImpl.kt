@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.rocketride
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.api.core.util.objectSetOf
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
@@ -18,42 +19,19 @@ import kotlin.time.Duration.Companion.seconds
 @AutoService(RocketRideEnchantment::class)
 class RocketRideEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "rocket_ride_v1"),
-    displayName = text("Rocket Ride"),
+    displayName = enchantmentName("rocket-ride", "Rocket Ride"),
     rarity = Rarity.EPIC,
     description = {
-        line {
-            darkSpacer("Boostet Happy Ghasts je nach Rakete mit")
-            appendSpace()
-            variableValue("${MIN_MULTIPLIER}x")
-            appendSpace()
-            darkSpacer("bis")
-            appendSpace()
-            variableValue("${MAX_MULTIPLIER}x")
-            appendSpace()
-            darkSpacer("Stärke")
-        }
-        line {
-            darkSpacer("Cooldown:")
-            appendSpace()
-            variableValue("${cooldownForLevel(1).inWholeSeconds}")
-            appendSpace()
-            darkSpacer("bis")
-            appendSpace()
-            variableValue("${cooldownForLevel(MAX_LEVEL).inWholeSeconds}")
-            appendSpace()
-            darkSpacer("Sekunden (je nach Stufe)")
-        }
-        line {
-            darkSpacer("Boostdauer:")
-            appendSpace()
-            variableValue("${durationSecondsForRocketTier(1)}")
-            appendSpace()
-            darkSpacer("bis")
-            appendSpace()
-            variableValue("${durationSecondsForRocketTier(MAX_ROCKET_TIER)}")
-            appendSpace()
-            darkSpacer("Sekunden")
-        }
+        loreLines(
+            "rocket-ride",
+            "min-multiplier" to MIN_MULTIPLIER,
+            "max-multiplier" to MAX_MULTIPLIER,
+            "min-cooldown" to cooldownForLevel(1).inWholeSeconds,
+            "max-cooldown" to cooldownForLevel(MAX_LEVEL).inWholeSeconds,
+            "min-duration" to durationSecondsForRocketTier(1),
+            "max-duration" to durationSecondsForRocketTier(MAX_ROCKET_TIER),
+            lines = 3
+        )
     },
     supportedItems = CustomItemTypeTags.ROCKET_RIDE_KEY.tagKey,
     weight = 2,

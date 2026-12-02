@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.telekinesis
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.api.core.util.objectSetOf
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
@@ -17,12 +18,10 @@ import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
 @AutoService(TelekinesisEnchantment::class)
 class TelekinesisEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "telekinesis"),
-    displayName = text("Telekinesis"),
+    displayName = enchantmentName("telekinesis", "Telekinesis"),
     rarity = Rarity.EPIC,
     description = {
-        line {
-            darkSpacer("Drops und Erfahrung gehen direkt in dein Inventar")
-        }
+        loreLines("telekinesis")
     },
     supportedItems = CustomItemTypeTags.TELEKINESIS_KEY.tagKey,
     weight = 2,

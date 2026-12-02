@@ -20,16 +20,8 @@ object LumberJackListener : Listener {
     private val blockHandler = BlockHandler()
 
     val cooldownHandler = CooldownHandler(
-        {
-            appendSuccessPrefix()
-            success("Die Axt ist wieder geschärft!")
-        }, { secondsLeft ->
-            error("Du kannst ")
-            variableValue("Lumberjack")
-            error(" erst in ")
-            variableValue(secondsLeft)
-            error(" Sekunden wieder verwenden!")
-        },
+        expirationMessageKey = "enchantment.lumberjack.ready",
+        notReadyMessageKey = "enchantment.lumberjack.cooldown",
         allowReduction = true
     )
 

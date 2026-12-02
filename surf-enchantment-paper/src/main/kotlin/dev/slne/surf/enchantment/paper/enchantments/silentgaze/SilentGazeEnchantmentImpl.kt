@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.silentgaze
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
 import dev.slne.surf.enchantment.api.enchantments.SilentGazeEnchantment
@@ -18,12 +19,10 @@ import org.bukkit.inventory.EquipmentSlotGroup
 @AutoService(SilentGazeEnchantment::class)
 class SilentGazeEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "silent_gaze"),
-    displayName = text("Silent Gaze"),
+    displayName = enchantmentName("silent-gaze", "Silent Gaze"),
     rarity = Rarity.EPIC,
     description = {
-        line {
-            darkSpacer("Ein Enderman wird dich nicht angreifen")
-        }
+        loreLines("silent-gaze")
     },
     supportedItems = CustomItemTypeTags.SILENT_GAZE_KEY.tagKey,
     weight = 2,

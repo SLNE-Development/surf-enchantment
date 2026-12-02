@@ -26,16 +26,11 @@ import kotlin.time.Duration.Companion.seconds
 
 object HoleDiggerListener : Listener {
     private val blockHandler = BlockHandler()
-    val cooldownHandler = CooldownHandler({
-        appendSuccessPrefix()
-        success("Die Wucht des Hole Diggers ist zurückgekehrt!")
-    }, { secondsLeft ->
-        appendErrorPrefix()
-        error("Die Kraft des Hole Diggers ist erschöpft! Warte noch")
-        appendSpace()
-        variableValue("$secondsLeft Sekunden")
-        error(".")
-    }, defaultCooldown = 10.minutes)
+    val cooldownHandler = CooldownHandler(
+        expirationMessageKey = "enchantment.hole-digger.ready",
+        notReadyMessageKey = "enchantment.hole-digger.cooldown",
+        defaultCooldown = 10.minutes
+    )
 
     private val lastBlockFace = Caffeine.newBuilder()
         .expireAfterWrite(5.minutes)

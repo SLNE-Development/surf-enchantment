@@ -4,7 +4,8 @@ package dev.slne.surf.enchantment.paper.enchantments.rocketsaver
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.enchantment.paper.i18n.enchantmentName
+import dev.slne.surf.enchantment.paper.i18n.loreLines
 import dev.slne.surf.api.core.rarity.Rarity
 import dev.slne.surf.enchantment.api.enchantment.AbstractCustomEnchantment
 import dev.slne.surf.enchantment.api.enchantments.RocketSaverEnchantment
@@ -16,20 +17,10 @@ import org.bukkit.inventory.EquipmentSlotGroup
 @AutoService(RocketSaverEnchantment::class)
 class RocketSaverEnchantmentImpl : AbstractCustomEnchantment(
     key = key("surf", "rocket_saver_v3"),
-    displayName = text("Rocket Saver"),
+    displayName = enchantmentName("rocket-saver", "Rocket Saver"),
     rarity = Rarity.MYTHIC,
     description = { level ->
-        line {
-            val chance = level * CHANCE_PER_LEVEL
-            darkSpacer("Gewährt eine")
-            appendSpace()
-            variableValue("$chance%")
-            appendSpace()
-            darkSpacer("Chance, Beim Boost")
-        }
-        line {
-            darkSpacer("keine Feuerwerkskörper zu verbrauchen")
-        }
+        loreLines("rocket-saver", "chance" to level * CHANCE_PER_LEVEL, lines = 2)
     },
     supportedItems = CustomItemTypeTags.ROCKET_SAVER_KEY.tagKey,
     weight = 2,
