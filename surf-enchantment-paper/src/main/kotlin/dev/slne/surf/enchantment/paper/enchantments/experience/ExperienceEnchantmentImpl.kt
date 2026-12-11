@@ -39,7 +39,7 @@ class ExperienceEnchantmentImpl : AbstractCustomEnchantment(
         EnchantmentTagKeys.ON_RANDOM_LOOT,
         EnchantmentTagKeys.TREASURE
     ),
-    exclusiveWith = setOf(EnchantmentKeys.LOOTING, EnchantmentKeys.SILK_TOUCH),
+    exclusiveWith = setOf(EnchantmentKeys.LOOTING.key(), EnchantmentKeys.SILK_TOUCH.key()),
     activeSlots = setOf(EquipmentSlotGroup.HAND),
     maxLevel = 3,
     listeners = setOf(ExperienceListener)

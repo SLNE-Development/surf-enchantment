@@ -92,7 +92,7 @@ class EnchantmentManagerImpl : EnchantmentManager {
         _vanillaEnchantments.firstOrNull { it.key == key }
 
     override fun findVanillaEnchantmentByTypedKey(key: TypedKey<Enchantment>) =
-        _vanillaEnchantments.firstOrNull { it.key == key }
+        _vanillaEnchantments.firstOrNull { it.key == key.key() }
 
     override fun findByBukkitEnchantment(enchantment: Enchantment): Enchantable? {
         val customEnchantment =

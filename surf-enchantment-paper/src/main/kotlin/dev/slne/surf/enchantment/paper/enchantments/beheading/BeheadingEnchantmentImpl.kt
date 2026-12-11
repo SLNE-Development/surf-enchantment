@@ -41,7 +41,7 @@ class BeheadingEnchantmentImpl : AbstractCustomEnchantment(
         EnchantmentTagKeys.ON_RANDOM_LOOT,
         EnchantmentTagKeys.TREASURE
     ),
-    exclusiveWith = setOf(EnchantmentKeys.LOOTING),
+    exclusiveWith = setOf(EnchantmentKeys.LOOTING.key()),
     maxLevel = 3,
     listeners = objectSetOf(BeheadingListener)
 ), BeheadingEnchantment {

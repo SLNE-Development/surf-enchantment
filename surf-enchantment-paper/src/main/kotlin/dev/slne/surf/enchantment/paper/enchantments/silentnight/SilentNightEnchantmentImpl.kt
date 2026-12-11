@@ -38,7 +38,7 @@ class SilentNightEnchantmentImpl : AbstractCustomEnchantment(
         EnchantmentTagKeys.ON_RANDOM_LOOT,
         EnchantmentTagKeys.TREASURE
     ),
-    exclusiveWith = setOf(EnchantmentKeys.LOOTING),
+    exclusiveWith = setOf(EnchantmentKeys.LOOTING.key()),
     maxLevel = 1,
     listeners = setOf(SilentNightListener)
 ), SilentNightEnchantment

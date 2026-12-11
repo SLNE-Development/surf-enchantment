@@ -6,9 +6,11 @@ import dev.slne.surf.enchantment.api.utils.Enchantable
 import dev.slne.surf.enchantment.paper.i18n.loreLines
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
+import io.papermc.paper.registry.TypedKey
 import io.papermc.paper.registry.keys.EnchantmentKeys
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
+import org.bukkit.enchantments.Enchantment
 import org.jetbrains.annotations.Range
 import kotlin.math.ceil
 import kotlin.math.min
@@ -20,7 +22,7 @@ import kotlin.math.roundToLong
  * keys `enchantment.lore.vanilla.<id>`.
  */
 enum class VanillaEnchantmentMap(
-    override val key: Key,
+    enchantmentKey: TypedKey<Enchantment>,
     override val description: LoreBuilder.(Int) -> Unit,
     override val rarity: Rarity,
 ) : Enchantable {
@@ -255,6 +257,9 @@ enum class VanillaEnchantmentMap(
         lore("flame"),
         Rarity.RARE,
     );
+
+    // Since 26.4 a TypedKey is no longer a Key, so unwrap it.
+    override val key: Key = enchantmentKey.key()
 
     /** Minecraft's own name of the enchantment, translated by the client. */
     override val displayName: Component =
