@@ -24,6 +24,7 @@ surfPaperPluginApi {
 
     serverDependencies {
         registerRequired("surf-core-paper")
+        registerRequired("packetevents")
     }
 }
 

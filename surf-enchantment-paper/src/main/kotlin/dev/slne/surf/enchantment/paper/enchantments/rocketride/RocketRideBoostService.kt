@@ -1,5 +1,8 @@
 package dev.slne.surf.enchantment.paper.enchantments.rocketride
 
+import com.github.retrooper.packetevents.PacketEvents
+import com.github.retrooper.packetevents.util.Vector3d
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityVelocity
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.ticks
@@ -81,7 +84,7 @@ object RocketRideBoostService {
 
             currentVelocity = startVelocity.clone().add(boostVector)
 
-            ghast.velocity = currentVelocity
+            applyVelocity(ghast, currentVelocity)
             rider.fallDistance = 0f
 
             sendProgressBar(ghast, tick, totalTicks)
@@ -102,7 +105,7 @@ object RocketRideBoostService {
             val interpolated = peakVelocity.clone().multiply(multiplier)
                 .add(endVelocity.clone().multiply(1 - multiplier))
 
-            ghast.velocity = interpolated
+            applyVelocity(ghast, interpolated)
             rider.fallDistance = 0f
 
             sendProgressBar(ghast, boostTicks + slowTick, totalTicks)
@@ -114,6 +117,30 @@ object RocketRideBoostService {
         // Velocity is no longer overridden from here on, so the remaining momentum
         // decays naturally through vanilla drag instead of stopping abruptly.
         sendProgressBar(ghast, boostTicks + slowTick, totalTicks)
+    }
+
+    /**
+     * Moves the ghast with the given velocity.
+     *
+     * A steered ghast is simulated by the client of its controlling rider, while the server resets
+     * its own velocity to zero every tick. Since 26.4 the server only syncs velocities after that
+     * reset, so `setVelocity` would send zero. The velocity is therefore sent to the rider directly.
+     */
+    private fun applyVelocity(ghast: HappyGhast, velocity: Vector) {
+        val controller = ghast.passengers.firstOrNull() as? Player
+
+        if (controller == null) {
+            ghast.velocity = velocity
+            return
+        }
+
+        PacketEvents.getAPI().playerManager.sendPacket(
+            controller,
+            WrapperPlayServerEntityVelocity(
+                ghast.entityId,
+                Vector3d(velocity.x, velocity.y, velocity.z)
+            )
+        )
     }
 
     fun stopBoost(ghast: HappyGhast) {
