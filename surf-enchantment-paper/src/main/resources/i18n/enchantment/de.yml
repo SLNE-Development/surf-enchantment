@@ -1,7 +1,7 @@
 # Texts of surf-enchantment (German). Format: surf-core docs/translations.md §4.
 #
 # enchantment.name.* and enchantment.lore.* are item texts: they are rendered when the item is sent to a
-# client, in the language of the client's locale.
+# player, in the player's language.
 
 # Names of the custom enchantments
 enchantment.name.beheading: 'Beheading'

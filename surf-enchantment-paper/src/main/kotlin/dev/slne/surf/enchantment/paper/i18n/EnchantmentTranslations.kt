@@ -7,6 +7,7 @@ import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TranslatableComponent
 import net.kyori.adventure.text.TranslationArgument
+import net.kyori.adventure.text.renderer.TranslatableComponentRenderer
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import net.kyori.adventure.translation.GlobalTranslator
 import net.kyori.adventure.translation.Translator
@@ -16,8 +17,11 @@ import java.util.*
 
 const val TRANSLATION_NAMESPACE = "enchantment"
 
+/** The language of item texts whose viewer is not known. */
+const val FALLBACK_LANGUAGE = "de"
+
 /**
- * Keys rendered while Paper encodes a packet (enchantment names and item lore).
+ * Keys of texts that are built without knowing who reads them (enchantment names and item lore).
  *
  * Minecraft's own keys start with `enchantment.` too (`enchantment.minecraft.sharpness`,
  * `enchantment.level.1`), so only these prefixes are claimed by [EnchantmentPacketTranslator].
@@ -30,12 +34,13 @@ private val PACKET_RENDERED_PREFIXES = listOf(
 private fun isPacketRendered(key: String) = PACKET_RENDERED_PREFIXES.any(key::startsWith)
 
 /**
- * A translatable component for a key of this plugin that is rendered for each viewer when the
- * packet is sent.
+ * A translatable component for a key of this plugin that is rendered later, for each viewer.
  *
- * The packet lore handler does not know who views an item, so lore and enchantment names are
- * sent as translatable components and rendered by [EnchantmentPacketTranslator], which Paper calls
- * with the locale of the receiving client. [placeholders] travel as pairs of arguments (name, value).
+ * Lore and enchantment names are defined without a player, so they are translatable components.
+ * Item lore must be rendered with [renderItemTexts] before it is sent: Paper does not render
+ * translatable components inside item stacks, and the client does not know these keys. Everywhere
+ * else, for example in chat, Paper renders them with [EnchantmentPacketTranslator] and the locale of
+ * the receiving client. [placeholders] travel as pairs of arguments (name, value).
  */
 fun packetTranslatable(
     key: String,
@@ -74,6 +79,17 @@ fun LoreBuilder.loreLines(id: String, vararg placeholders: Pair<String, Any>, li
     }
 }
 
+private val itemTextRenderer = TranslatableComponentRenderer.usingTranslationSource(EnchantmentPacketTranslator)
+
+/**
+ * Renders the keys of this plugin in [language] (`de`, `en`), see [packetTranslatable]. Other
+ * translatable components, such as Minecraft's own enchantment names, are left to the client.
+ */
+fun List<Component>.renderItemTexts(language: String): List<Component> {
+    val locale = Locale.forLanguageTag(language)
+    return map { itemTextRenderer.render(it, locale) }
+}
+
 private fun translationArgument(value: Any): TranslationArgument = when (value) {
     is Number -> TranslationArgument.numeric(value)
     is Boolean -> TranslationArgument.bool(value)
@@ -82,9 +98,12 @@ private fun translationArgument(value: Any): TranslationArgument = when (value) 
 }
 
 /**
- * Renders the keys of [PACKET_RENDERED_PREFIXES] with surf-core's texts in the language of the
- * client's locale: German for every German locale, English otherwise. The language override of
- * `/settings` is not known here, because Paper only passes the client's locale.
+ * Renders the keys of [PACKET_RENDERED_PREFIXES] with surf-core's texts in the language of the given
+ * locale: German for every German locale, English otherwise.
+ *
+ * [renderItemTexts] passes the language of the viewer, including their override in `/settings`.
+ * Where Paper calls this for a packet, it passes the client's locale, so the override is not known.
+ * Paper does not call this for item stacks.
  */
 object EnchantmentPacketTranslator : Translator {
     private val name = Key.key("surf-enchantment", "translations")

@@ -8,10 +8,13 @@ import dev.slne.surf.api.core.util.mutableObject2IntMapOf
 import dev.slne.surf.api.paper.builder.LoreBuilder
 import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLoreHandler
 import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLorePriority
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.enchantment.api.enchantment.EnchantmentManager
 import dev.slne.surf.enchantment.api.utils.Enchantable
 import dev.slne.surf.enchantment.paper.enchantments.unbreakablewish.BrokenItemState
+import dev.slne.surf.enchantment.paper.i18n.FALLBACK_LANGUAGE
 import dev.slne.surf.enchantment.paper.i18n.packetTranslatable
+import dev.slne.surf.enchantment.paper.i18n.renderItemTexts
 import dev.slne.surf.enchantment.paper.utils.VanillaEnchantmentMap
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.persistence.PersistentDataContainerView
@@ -19,6 +22,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntRBTreeMap
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import org.bukkit.enchantments.Enchantment
+import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 
@@ -37,6 +41,20 @@ internal object SurfEnchantmentPacketLoreHandler : SurfPaperPacketLoreHandler {
         loreToDisplay: MutableList<Component>,
         pdc: PersistentDataContainerView,
         itemStack: ItemStack
+    ) = addEnchantmentLore(loreToDisplay, pdc, itemStack, viewer = null)
+
+    override fun handleLore(
+        loreToDisplay: MutableList<Component>,
+        pdc: PersistentDataContainerView,
+        itemStack: ItemStack,
+        viewer: Player
+    ) = addEnchantmentLore(loreToDisplay, pdc, itemStack, viewer)
+
+    private fun addEnchantmentLore(
+        loreToDisplay: MutableList<Component>,
+        pdc: PersistentDataContainerView,
+        itemStack: ItemStack,
+        viewer: Player?
     ) {
         val enchantments = mutableObject2IntMapOf<Enchantment>().apply {
             itemStack.getData(DataComponentTypes.ENCHANTMENTS)
@@ -66,16 +84,18 @@ internal object SurfEnchantmentPacketLoreHandler : SurfPaperPacketLoreHandler {
             sortedEnchantments.put(customEnchantment.withEffectiveRarity(level), level)
         })
 
+        val language = viewer?.let { SurfTranslationsApi.language(it) } ?: FALLBACK_LANGUAGE
         val iterator = sortedEnchantments.object2IntEntrySet().iterator()
         while (iterator.hasNext()) {
             val next = iterator.next()
             val enchantment = next.key
             val level = next.intValue
-            loreToDisplay.addAll(enchantment.buildLore(level, shouldDisplayEnchantmentDescription))
+            val lore = enchantment.buildLore(level, shouldDisplayEnchantmentDescription)
+            loreToDisplay.addAll(lore.renderItemTexts(language))
         }
 
         if (BrokenItemState.isBroken(pdc)) {
-            loreToDisplay.addAll(brokenLore)
+            loreToDisplay.addAll(brokenLore.renderItemTexts(language))
         }
     }
 
