@@ -13,7 +13,7 @@ import java.util.*
 /** Renders the text files of this plugin with surf-core's engine, without a running surf-core. */
 class TestTranslationsApi : SurfTranslationsApi {
     private val translator = Translator(TranslationBundle().apply {
-        val files = DefaultTranslations.featureFiles(TRANSLATION_NAMESPACE, TestTranslationsApi::class.java.classLoader, languages)
+        val files = DefaultTranslations.featureFiles(TRANSLATION_NAMESPACE, TestTranslationsApi::class.java.classLoader)
         replaceAll(files.associate { it.language to it.texts })
     })
 

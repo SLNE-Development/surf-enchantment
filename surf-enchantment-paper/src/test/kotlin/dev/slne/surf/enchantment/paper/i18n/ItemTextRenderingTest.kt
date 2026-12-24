@@ -1,19 +1,20 @@
 package dev.slne.surf.enchantment.paper.i18n
 
+import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.paper.builder.LoreBuilder
+import dev.slne.surf.core.i18n.Languages
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.ComponentIteratorType
 import net.kyori.adventure.text.TranslatableComponent
 import net.kyori.adventure.text.format.NamedTextColor
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ItemTextRenderingTest {
-    private val plain = PlainTextComponentSerializer.plainText()
+    private val name = enchantmentName("rocket-ride", "Rocket Ride").color(NamedTextColor.LIGHT_PURPLE)
 
     private val lore = LoreBuilder().apply {
-        line { append(enchantmentName("rocket-ride", "Rocket Ride").color(NamedTextColor.LIGHT_PURPLE)) }
+        line { append(name) }
         loreLines(
             "vanilla.blast-protection",
             "damage" to 32,
@@ -30,34 +31,39 @@ class ItemTextRenderingTest {
                 "Reduziert eingehenden Explosionsschaden um 32%",
                 "und eingehenden Explosionsrückstoß um 7,5%",
             ),
-            lore.renderItemTexts("de").map(plain::serialize)
+            lore.renderItemTexts("de").map { it.plain() }
         )
-        assertEquals("Rocket Ride", plain.serialize(lore.renderItemTexts("en").first()))
-        assertTrue(plain.serialize(lore.renderItemTexts("en").last()).contains("7.5%"))
+        assertEquals(
+            listOf(
+                "Rocket Ride",
+                "Reduces incoming explosion damage by 32%",
+                "and incoming explosion knockback by 7.5%",
+            ),
+            lore.renderItemTexts("en").map { it.plain() }
+        )
     }
 
-    /** Paper does not render translatable components inside item stacks, the client would show the key. */
     @Test
     fun `no key of this plugin is left for the client`() {
-        for (language in listOf("de", "en")) {
-            assertEquals(emptyList<String>(), lore.renderItemTexts(language).flatMap(::translationKeys))
+        for (language in Languages.SUPPORTED) {
+            val keys = lore.renderItemTexts(language)
+                .flatMap { it.iterable(ComponentIteratorType.DEPTH_FIRST) }
+                .filterIsInstance<TranslatableComponent>()
+                .map { it.key() }
+
+            assertEquals(emptyList<String>(), keys)
         }
     }
 
     @Test
     fun `minecraft's own keys are left to the client`() {
-        val name = Component.translatable("enchantment.minecraft.blast_protection")
+        val vanillaName = Component.translatable("enchantment.minecraft.blast_protection")
 
-        assertEquals(listOf(name), listOf(name).renderItemTexts("de"))
+        assertEquals(listOf(vanillaName), listOf(vanillaName).renderItemTexts("de"))
     }
 
     @Test
     fun `names keep their colour`() {
-        val name = enchantmentName("rocket-ride", "Rocket Ride").color(NamedTextColor.LIGHT_PURPLE)
-
         assertEquals(NamedTextColor.LIGHT_PURPLE, listOf(name).renderItemTexts("de").single().color())
     }
-
-    private fun translationKeys(component: Component): List<String> =
-        listOfNotNull((component as? TranslatableComponent)?.key()) + component.children().flatMap(::translationKeys)
 }
